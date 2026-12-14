@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ breed.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <a href="{{ url_for('index') }}" class="text-decoration-none small">← Все породы</a>
+    <h2 class="mt-1 mb-1">{{ breed.name }}</h2>
+    <p class="text-muted mb-1">{{ breed.description }}</p>
+    <small class="text-secondary">Породу добавил(а): <strong>{{ breed.creator.username }}</strong></small>
+  </div>
+  {% if current_user %}
+    <a href="{{ url_for('create_dog', breed_id=breed.id) }}" class="btn btn-success">+ Добавить собаку</a>
+  {% endif %}
+</div>
+
+{% if dogs %}
+  <div class="row g-3">
+    {% for dog in dogs %}
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+          {% if dog.photo_url %}
+            <img src="{{ dog.photo_url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ dog.full_name }}">
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">
+              <a href="{{ url_for('dog_detail', dog_id=dog.id) }}" class="text-decoration-none">{{ dog.full_name }}</a>
+            </h5>
+            <p class="text-muted mb-2">
+              Кличка: <strong>{{ dog.nickname }}</strong> · {{ 'Кобель ♂' if dog.sex == 'M' else 'Сука ♀' }}
+            </p>
+            {% if dog.birth_date %}
+              <small class="text-secondary mb-2">Дата рождения: {{ dog.birth_date }}</small>
+            {% endif %}
+            <div class="mt-auto d-flex gap-2 pt-2">
+              <a href="{{ url_for('dog_detail', dog_id=dog.id) }}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+              {% if current_user and current_user.id in (dog.created_by, breed.created_by) %}
+                <a href="{{ url_for('edit_dog', dog_id=dog.id) }}" class="btn btn-outline-secondary btn-sm">Изменить</a>
+              {% endif %}
+              {% if current_user and current_user.id == breed.created_by %}
+                <form method="post" action="{{ url_for('delete_dog', dog_id=dog.id) }}" onsubmit="return confirm('Удалить собаку?');">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-light border">В этой породе пока нет зарегистрированных собак.</div>
+{% endif %}
+{% endblock %}

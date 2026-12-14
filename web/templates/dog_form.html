@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать собаку' if dog else 'Добавить собаку' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <a href="{{ url_for('dog_detail', dog_id=dog.id) if dog else url_for('breed_detail', breed_id=breed.id) }}" class="text-decoration-none small">← Назад</a>
+    <div class="card shadow-sm mt-2">
+      <div class="card-body p-4">
+        <h3 class="mb-3">{{ 'Редактировать собаку' if dog else 'Добавить собаку породы «' + breed.name + '»' }}</h3>
+        <form method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Полное имя (уникальное)</label>
+            <input type="text" name="full_name" class="form-control" value="{{ dog.full_name if dog else '' }}" required>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Кличка</label>
+              <input type="text" name="nickname" class="form-control" value="{{ dog.nickname if dog else '' }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Пол</label>
+              <select name="sex" class="form-select" required>
+                <option value="M" {{ 'selected' if (not dog or dog.sex == 'M') else '' }}>Кобель (M)</option>
+                <option value="F" {{ 'selected' if (dog and dog.sex == 'F') else '' }}>Сука (F)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Дата рождения</label>
+              <input type="date" name="birth_date" class="form-control" value="{{ dog.birth_date.isoformat() if (dog and dog.birth_date) else '' }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Отец</label>
+              <select name="father_id" class="form-select">
+                <option value="">— Не указан —</option>
+                {% for m in males %}
+                  <option value="{{ m.id }}" {{ 'selected' if (dog and dog.father_id == m.id) else '' }}>
+                    {{ m.full_name }} ({{ m.nickname }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Мать</label>
+              <select name="mother_id" class="form-select">
+                <option value="">— Не указана —</option>
+                {% for f in females %}
+                  <option value="{{ f.id }}" {{ 'selected' if (dog and dog.mother_id == f.id) else '' }}>
+                    {{ f.full_name }} ({{ f.nickname }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Загрузить фотографию (файл)</label>
+            <input type="file" name="photo_file" class="form-control" accept="image/*">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Или ссылка на фото (URL)</label>
+            <input type="text" name="photo_url" class="form-control" value="{{ dog.photo_url if (dog and dog.photo_url) else '' }}" placeholder="https://...">
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">
+            {{ 'Сохранить изменения' if dog else 'Добавить собаку' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

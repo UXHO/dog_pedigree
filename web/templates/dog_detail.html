@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ dog.full_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('breed_detail', breed_id=breed.id) }}" class="text-decoration-none small">← К породе «{{ breed.name }}»</a>
+
+<div class="card shadow-sm mt-2 mb-4">
+  <div class="row g-0">
+    {% if dog.photo_url %}
+      <div class="col-md-4">
+        <img src="{{ dog.photo_url }}" class="img-fluid rounded-start h-100 w-100" style="object-fit: cover; max-height: 360px;" alt="{{ dog.full_name }}">
+      </div>
+    {% endif %}
+    <div class="{{ 'col-md-8' if dog.photo_url else 'col-12' }}">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h2 class="mb-1">{{ dog.full_name }}</h2>
+            <p class="text-muted mb-3">
+              Кличка: <strong>{{ dog.nickname }}</strong> ·
+              Порода: <a href="{{ url_for('breed_detail', breed_id=breed.id) }}">{{ breed.name }}</a> ·
+              {{ 'Кобель ♂' if dog.sex == 'M' else 'Сука ♀' }}
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            {% if current_user and current_user.id in (dog.created_by, breed.created_by) %}
+              <a href="{{ url_for('edit_dog', dog_id=dog.id) }}" class="btn btn-outline-secondary btn-sm">Редактировать</a>
+            {% endif %}
+            {% if current_user and current_user.id == breed.created_by %}
+              <form method="post" action="{{ url_for('delete_dog', dog_id=dog.id) }}" onsubmit="return confirm('Удалить собаку?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <ul class="list-group list-group-flush mb-3">
+          <li class="list-group-item px-0"><strong>Дата рождения:</strong> {{ dog.birth_date or 'Не указана' }}</li>
+          <li class="list-group-item px-0">
+            <strong>Отец:</strong>
+            {% if father %}
+              <a href="{{ url_for('dog_detail', dog_id=father.id) }}">{{ father.full_name }} ({{ father.nickname }})</a>
+            {% else %}
+              <span class="text-muted">Не указан</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item px-0">
+            <strong>Мать:</strong>
+            {% if mother %}
+              <a href="{{ url_for('dog_detail', dog_id=mother.id) }}">{{ mother.full_name }} ({{ mother.nickname }})</a>
+            {% else %}
+              <span class="text-muted">Не указана</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item px-0">
+            <strong>Потомки:</strong>
+            {% if children %}
+              <ul class="mb-0 mt-1">
+                {% for child in children %}
+                  <li><a href="{{ url_for('dog_detail', dog_id=child.id) }}">{{ child.full_name }} ({{ child.nickname }})</a></li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <span class="text-muted">Пока нет</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item px-0 text-secondary small">Запись добавил(а): {{ dog.creator.username }}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Дерево родословной (Graphviz)</h5>
+    {% if pedigree_svg %}
+      <div class="pedigree-box text-center overflow-auto">{{ pedigree_svg | safe }}</div>
+      <p class="text-muted small text-center mt-2 mb-0">Нажмите на любую собаку на схеме, чтобы открыть её карточку.</p>
+    {% else %}
+      <div class="alert alert-warning mb-0">{{ graphviz_error }}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
