@@ -18,8 +18,7 @@ from db.models import Breed, Dog, User
 
 
 class PedigreeRepository:
-    # Главный класс: аккаунты, породы, собаки, права, транзакции и процедуры
-
+    # главный класс: аккаунты, породы, собаки, права, транзакции и процедуры
     def __init__(self, db_manager: DatabaseManager | None = None):
         self.db = db_manager or DatabaseManager()
 
@@ -38,8 +37,8 @@ class PedigreeRepository:
                 session.add(user)
                 session.flush()
                 return user
-        except IntegrityError as exc:
-            self._handle_integrity_error(exc, "Пользователь с таким логином уже существует.")
+        except IntegrityError as e:
+            self._handle_integrity_error(e, "Пользователь с таким логином уже существует.")
 
     def authenticate_user(self, username: str, password: str) -> User | None:
         with self.db.session_scope() as session:
@@ -70,8 +69,8 @@ class PedigreeRepository:
                 session.add(breed)
                 session.flush()
                 return breed
-        except IntegrityError as exc:
-            self._handle_integrity_error(exc, "Порода с таким названием уже существует.")
+        except IntegrityError as e:
+            self._handle_integrity_error(e, "Порода с таким названием уже существует.")
 
     def list_breeds(self) -> list[Breed]:
         with self.db.session_scope() as session:
@@ -144,8 +143,8 @@ class PedigreeRepository:
                 session.add(dog)
                 session.flush()
                 return dog
-        except IntegrityError as exc:
-            self._handle_integrity_error(exc, "Собака с таким полным именем уже существует.")
+        except IntegrityError as e:
+            self._handle_integrity_error(e, "Собака с таким полным именем уже существует.")
 
     def list_dogs_by_breed(self, breed_id: int) -> list[Dog]:
         with self.db.session_scope() as session:
@@ -203,10 +202,10 @@ class PedigreeRepository:
         full_name: str | None = None,
         nickname: str | None = None,
         sex: str | None = None,
-        birth_date: date | None = ...,  # type: ignore[assignment]
-        father_id: int | None = ...,  # type: ignore[assignment]
-        mother_id: int | None = ...,  # type: ignore[assignment]
-        photo_url: str | None = ...,  # type: ignore[assignment]
+        birth_date: date | None = ...,
+        father_id: int | None = ...,
+        mother_id: int | None = ...,
+        photo_url: str | None = ...,
     ) -> Dog:
         try:
             with self.db.session_scope() as session:

@@ -17,7 +17,7 @@ class DatabaseManager:
         max_overflow: int = 20,
     ):
         self.database_url = database_url or get_database_url()
-        self.engine: Engine = create_engine(
+        self.engine: Engine = create_engine(  # создает движок и пул соеднинений(до 10 постоянных и до 20 времннных подкл к базе)
             self.database_url,
             pool_size=pool_size,
             max_overflow=max_overflow,
@@ -32,6 +32,7 @@ class DatabaseManager:
 
     @contextmanager
     def session_scope(self) -> Iterator[Session]:
+        # берет свободное соединения из пула отдает его как сессию после работы коммит или откат роллбэк и возвр обратно
         # есои успех то COMMIT, при любой ошибке ROLLBACk
         session = self._session_factory()
         try:

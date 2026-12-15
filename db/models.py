@@ -8,7 +8,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 class Base(DeclarativeBase):
     pass
 
-
+# привязка питон классов к таблицам, классы оьбьясняют SQLAlchemy какой класс соотв-т какой таблице в базе
 class User(Base):
     __tablename__ = "users"
 
